@@ -55,7 +55,7 @@ OUTPUT:
 
 OPTIONS:
   -enumerate           Enumerate bucket objects (can be time-consuming). Default: "false"
-  -provider    string  Object storage provider: aws, custom, digitalocean, dreamhost, gcp, linode, scaleway - custom requires config file. Default: "aws"
+  -provider    string  Object storage provider: aws, custom, digitalocean, dreamhost, gcp, linode, scaleway, wasabi - custom requires config file. Default: "aws"
   -threads     int     Number of threads to scan with. Default: "4"
 
 DEBUG:
@@ -199,7 +199,7 @@ images_staging - us-west-2
 ```
 OPTIONS:
   -enumerate           Enumerate bucket objects (can be time-consuming). Default: "false"
-  -provider    string  Object storage provider: aws, custom, digitalocean, dreamhost, gcp, linode, scaleway - custom requires config file. Default: "aws"
+  -provider    string  Object storage provider: aws, custom, digitalocean, dreamhost, gcp, linode, scaleway, wasabi - custom requires config file. Default: "aws"
   -threads     int     Number of threads to scan with. Default: "4"
 ```
 
