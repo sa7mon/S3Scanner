@@ -11,13 +11,13 @@ services:
     ports:
       - 5672:5672
       - 15672:15672
-#    volumes:
-#      - "rabbitmq_data:/var/lib/rabbitmq"
+    #    volumes:
+    #      - "rabbitmq_data:/var/lib/rabbitmq"
     environment:
       - ALLOW_ANONYMOUS_LOGIN=yes
 
   app_dev: &app
-    image: golang:1.24.0-alpine
+    image: golang:1.26.0-alpine
     container_name: app_dev
     volumes:
       - $PWD:/app
