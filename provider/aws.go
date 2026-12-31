@@ -105,7 +105,10 @@ func NewProviderAWS() (*AWS, error) {
 	clientHasCreds := ClientHasCredentials(usEastClient)
 	pa.hasCredentials = clientHasCreds
 	pa.clients = clientmap.New()
-	pa.clients.Set("us-east-1", clientHasCreds, usEastClient)
+	pa.clients.Set("us-east-1", false, client)
+	if clientHasCreds {
+		pa.clients.Set("us-east-1", true, usEastClient)
+	}
 	return pa, nil
 }
 
