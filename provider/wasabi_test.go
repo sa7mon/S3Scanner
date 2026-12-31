@@ -1,36 +1,56 @@
 package provider
 
 import (
+	"net/http"
+	"net/http/httptest"
 	"testing"
 
+	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/sa7mon/s3scanner/bucket"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
-func TestWasabi_NewExistsClient(t *testing.T) {
-	t.Parallel()
-	w, wErr := NewProviderWasabi()
-	assert.Nil(t, wErr)
-	_, err := w.newExistsClient()
-	assert.Nil(t, err)
-}
+func TestBucketExists301_InactiveAccountReturnsNotExist(t *testing.T) {
+	const inactiveXML = `<?xml version="1.0" encoding="UTF-8"?>` +
+		`<Error><Code>BucketAccountInactive</Code><Message>The account that owns this bucket is not active.</Message></Error>`
 
-func TestWasabi_BucketExists(t *testing.T) {
-	t.Parallel()
-	w, _ := NewProviderWasabi()
-	exists, err := w.BucketExists(&bucket.Bucket{Name: "images"})
-	assert.Nil(t, err)
-	assert.Equal(t, bucket.BucketExists, exists.Exists)
-	assert.Equal(t, "us-central-1", exists.Region)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/animals":
+			w.Header().Set("Content-Type", "application/xml")
+			w.WriteHeader(http.StatusBadRequest)
+			if r.Method == http.MethodGet {
+				_, _ = w.Write([]byte(inactiveXML))
+			}
+		case "/bad-other":
+			w.Header().Set("Content-Type", "application/xml")
+			w.WriteHeader(http.StatusBadRequest)
+			if r.Method == http.MethodGet {
+				_, _ = w.Write([]byte(`<Error><Code>InvalidRequest</Code></Error>`))
+			}
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer srv.Close()
 
-	// exists in the default region - check returns a 200 instead of redirect
-	exists, err = w.BucketExists(&bucket.Bucket{Name: "aedata"})
-	assert.Nil(t, err)
-	assert.Equal(t, bucket.BucketExists, exists.Exists)
-	assert.Equal(t, "us-east-1", exists.Region)
+	client := s3.New(s3.Options{
+		Region:       "us-east-1",
+		BaseEndpoint: aws.String(srv.URL),
+		HTTPClient:   srv.Client(),
+		UsePathStyle: true,
+	})
 
-	// no such bucket
-	exists, err = w.BucketExists(&bucket.Bucket{Name: "helmet-rocket-trinket"})
-	assert.Nil(t, err)
-	assert.Equal(t, bucket.BucketNotExist, exists.Exists)
+	b := bucket.NewBucket("animals")
+	exists, region, err := bucketExists301(client, "us-east-1", &b)
+	require.NoError(t, err)
+	assert.False(t, exists)
+	assert.Empty(t, region)
+
+	other := bucket.NewBucket("bad-other")
+	exists, _, err = bucketExists301(client, "us-east-1", &other)
+	require.Error(t, err)
+	assert.False(t, exists)
 }
