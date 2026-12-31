@@ -3,8 +3,10 @@ package provider
 import (
 	"context"
 	"crypto/tls"
+	"encoding/xml"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"time"
@@ -303,6 +305,7 @@ func bucketExists301(client *s3.Client, region string, b *bucket.Bucket) (bool, 
 	if resErr != nil {
 		return false, "", logErr(logFields, resErr)
 	}
+	defer res.Body.Close()
 
 	switch res.StatusCode {
 	case 200:
@@ -313,8 +316,30 @@ func bucketExists301(client *s3.Client, region string, b *bucket.Bucket) (bool, 
 		return true, region, nil
 	case 404:
 		return false, "", nil
+	case 400:
+		// Wasabi returns HTTP 400 with XML error Code=BucketAccountInactive for
+		// buckets owned by inactive accounts. HEAD responses omit the body, so
+		// confirm via GET before treating 400 as not_exist.
+		getReq, getReqErr := http.NewRequest("GET", bucketURL, nil)
+		if getReqErr == nil {
+			getRes, getResErr := client.Options().HTTPClient.Do(getReq)
+			if getResErr == nil {
+				defer getRes.Body.Close()
+				body, readErr := io.ReadAll(io.LimitReader(getRes.Body, 8192))
+				if readErr == nil && isBucketAccountInactive(body) {
+					return false, "", nil
+				}
+			}
+		}
 	}
 	return false, "", logErr(logFields, fmt.Errorf("unexpected status code: %d", res.StatusCode))
+}
+
+func isBucketAccountInactive(body []byte) bool {
+	var xmlErr struct {
+		Code string `xml:"Code"`
+	}
+	return xml.Unmarshal(body, &xmlErr) == nil && xmlErr.Code == "BucketAccountInactive"
 }
 
 func logErr(fields log.Fields, err error) error {
