@@ -9,7 +9,7 @@ import (
 func TestGetRegionsDO(t *testing.T) {
 	r, err := GetRegionsDO()
 	assert.Nil(t, err)
-	assert.Equal(t, 12, len(r))
+	assert.Equal(t, 13, len(r))
 	assert.Contains(t, r, "nyc3")
 }
 

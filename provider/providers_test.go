@@ -188,14 +188,14 @@ func Test_StorageProvider_Enum(t *testing.T) {
 		skip       string
 	}{
 		{name: "AWS", provider: providers["aws"], goodBucket: bucket.NewBucket("s3scanner-empty"), numObjects: 0},
-		{name: "Custom public-read", provider: providers["custom"], goodBucket: bucket.NewBucket("alicante"), numObjects: 210},
+		{name: "Custom public-read", provider: providers["custom"], goodBucket: bucket.NewBucket("alicante"), numObjects: 215},
 		{name: "Custom no public-read", provider: providers["custom"], goodBucket: bucket.NewBucket("assets"), numObjects: 0},
-		{name: "DO", provider: providers["digitalocean"], goodBucket: bucket.NewBucket("action"), numObjects: 5},
+		{name: "DO", provider: providers["digitalocean"], goodBucket: bucket.NewBucket("action"), numObjects: 6},
 		//{name: "Dreamhost", provider: providers["dreamhost"], goodBucket: bucket.NewBucket("acc"), numObjects: 310},
 		{name: "GCP", provider: providers["gcp"], goodBucket: bucket.NewBucket("assets"), numObjects: 3},
 		{name: "Linode", provider: providers["linode"], goodBucket: bucket.NewBucket("vantage"), numObjects: 51},
 		{name: "Scaleway", provider: providers["scaleway"], goodBucket: bucket.NewBucket("3d-builder"), numObjects: 1},
-		{name: "Wasabi", provider: providers["wasabi"], goodBucket: bucket.NewBucket("appliance-repair"), numObjects: 34},
+		{name: "Wasabi", provider: providers["wasabi"], goodBucket: bucket.NewBucket("aries"), numObjects: 30},
 	}
 
 	for _, tt := range tests {
@@ -234,7 +234,7 @@ func Test_StorageProvider_Scan(t *testing.T) {
 		{name: "GCP", provider: providers["gcp"], bucket: bucket.NewBucket("3d-printer"), permissions: "AuthUsers: [] | AllUsers: [READ]"},
 		{name: "Linode", provider: providers["linode"], bucket: bucket.NewBucket("vantage"), permissions: "AuthUsers: [] | AllUsers: [READ]"},
 		{name: "Scaleway", provider: providers["scaleway"], bucket: bucket.NewBucket("3d-builder"), permissions: "AuthUsers: [] | AllUsers: [READ]"},
-		{name: "Wasabi", provider: providers["wasabi"], bucket: bucket.NewBucket("appliance-repair"), permissions: "AuthUsers: [] | AllUsers: [READ]"},
+		{name: "Wasabi", provider: providers["wasabi"], bucket: bucket.NewBucket("aries"), permissions: "AuthUsers: [] | AllUsers: [READ]"},
 	}
 
 	for _, tt := range tests {
