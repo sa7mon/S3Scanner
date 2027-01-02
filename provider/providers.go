@@ -41,7 +41,7 @@ type bucketCheckResult struct {
 }
 
 var AllProviders = []string{
-	"aws", "custom", "digitalocean", "dreamhost", "gcp", "linode", "scaleway",
+	"aws", "custom", "digitalocean", "dreamhost", "gcp", "linode", "scaleway", "wasabi",
 }
 
 var ProviderRegions = map[string][]string{

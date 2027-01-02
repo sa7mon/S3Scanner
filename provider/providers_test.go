@@ -1,7 +1,9 @@
 package provider
 
 import (
+	"maps"
 	"os"
+	"slices"
 	"testing"
 
 	"github.com/sa7mon/s3scanner/bucket"
@@ -67,6 +69,11 @@ func TestMain(m *testing.M) {
 
 	code := m.Run()
 	os.Exit(code)
+}
+
+func TestAllProviders(t *testing.T) {
+	t.Parallel()
+	assert.ElementsMatch(t, slices.Collect(maps.Keys(providers)), AllProviders)
 }
 
 func failIfError(t *testing.T, err error) {
